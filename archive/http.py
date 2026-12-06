@@ -1,13 +1,12 @@
-from dataclasses import asdict
-
 from archive.close import close_show
+from archive.editions import edition_dict
 from archive.lookup import lookup_archive
 from program.storage import name, query_number
 
 
 def handle_close(config, data):
     edition = close_show(config.archive_db, config.play_db, name(data.get('show_id')))
-    return 200, asdict(edition)
+    return 200, edition_dict(edition)
 
 
 def handle_archive(config, data):

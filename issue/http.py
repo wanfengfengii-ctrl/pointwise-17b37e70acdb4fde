@@ -1,11 +1,13 @@
 import sqlite3
 
 from issue.permits import issue_permit, load_permit
+from issue.requests import load_amendment
 from issue.revisions import query_amendment, submit_amendment
 from issue.schedule import read_confirmed_schedule
 from play.deck import read_current_beat
+from play.trial import load_trial
 from program.show import load_show
-from program.storage import database, name, number, query_number
+from program.storage import Refusal, database, name, number, query_number
 from proof.previews import load_preview
 
 
@@ -26,6 +28,14 @@ def handle_amendment(config, adjudicate, data):
     request_id = name(data.get('request_id'))
     with database(config.source_db) as connection:
         show = load_show(connection, show_id)
+    with database(config.issue_db) as connection:
+        known = load_amendment(connection, show_id, request_id) is not None
+    if not known:
+        # A trial show keeps its protection table fixed from enablement; only settled
+        # requests recorded before that may still be replayed or queried.
+        with database(config.play_db) as connection:
+            if load_trial(connection, show_id) is not None:
+                raise Refusal('schedule_locked', 409)
     try:
         observed_beat = read_current_beat(config.play_db, show_id)
     except sqlite3.OperationalError:

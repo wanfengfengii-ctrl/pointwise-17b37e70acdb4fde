@@ -15,7 +15,7 @@ from archive import editions
 from archive.http import register_archive_routes
 from issue import permits, requests, schedule
 from issue.http import register_issue_routes
-from play import deck, eligibility, queue, receipts
+from play import deck, eligibility, queue, receipts, trial
 from play.http import register_play_routes
 from program import assets, revisions, show
 from program.fixture import load_shift_fixture, seed_program_sources
@@ -57,13 +57,25 @@ def _prepare(path, *schemata):
                     connection.execute(statement)
 
 
+def _ensure_columns(path, tables):
+    with database(path, create=True, write=True) as connection:
+        for table, columns in tables.items():
+            existing = {row['name'] for row in connection.execute(f'PRAGMA table_info({table})')}
+            for column, definition in columns.items():
+                if column not in existing:
+                    connection.execute(f'ALTER TABLE {table} ADD COLUMN {column} {definition}')
+
+
 def initialize_runtime(config):
     fixture = load_shift_fixture(config.sample_dir)
     config.state_dir.mkdir(parents=True, exist_ok=True)
     _prepare(config.source_db, assets.SCHEMA, revisions.SCHEMA, show.SCHEMA, previews.SCHEMA)
     _prepare(config.issue_db, schedule.SCHEMA, permits.SCHEMA, requests.SCHEMA)
-    _prepare(config.play_db, deck.SCHEMA, queue.SCHEMA, receipts.SCHEMA, eligibility.SCHEMA)
+    _prepare(config.play_db, deck.SCHEMA, queue.SCHEMA, receipts.SCHEMA, eligibility.SCHEMA, trial.SCHEMA)
     _prepare(config.archive_db, editions.SCHEMA)
+    _ensure_columns(config.play_db, {'play_state': {'initial_beat': 'INTEGER'},
+                                     'receipts': {'program_beat': 'INTEGER'}})
+    _ensure_columns(config.archive_db, {'editions': {'timeline': 'TEXT', 'skipped': 'TEXT'}})
     with database(config.source_db, write=True) as connection:
         bound = seed_program_sources(connection, fixture)
     with database(config.issue_db, write=True) as connection:
