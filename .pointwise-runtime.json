@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "kind": "api",
+  "setup": [],
+  "verify": ["python3", "-B", "check_project.py"],
+  "demo": ["python3", "-B", "-m", "program.runtime", "demo"],
+  "start": ["sh", "-c", "[ \"$1\" = 127.0.0.1 ] || exit 2\nexec python3 -B -m program.runtime serve --state-dir .pointwise-state --port \"$2\"", "pointwise", "${POINTWISE_HOST}", "${POINTWISE_PORT}"],
+  "readiness_path": "/show?show_id=liuqiao-matinee"
+}

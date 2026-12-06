@@ -1,0 +1,7 @@
+[
+  {"asset_id": "opening", "revision": "r1", "kind": "original", "beats": 4, "hz": 220},
+  {"asset_id": "ending", "revision": "r1", "kind": "original", "beats": 3, "hz": 260},
+  {"asset_id": "C", "revision": "r1", "kind": "description", "beats": 2, "hz": 330},
+  {"asset_id": "D", "revision": "r1", "kind": "description", "beats": 4, "hz": 440},
+  {"asset_id": "E", "revision": "r1", "kind": "description", "beats": 1, "hz": 550}
+]

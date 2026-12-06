@@ -1,0 +1,12 @@
+{
+  "show_id": "liuqiao-matinee",
+  "initial_beat": 0,
+  "protection": [[0, 4], [9, 12]],
+  "program": {
+    "program_id": "bridge-at-dusk",
+    "revision": "r1",
+    "beat_ms": 125,
+    "total_beats": 12,
+    "originals": [["opening", "r1"], ["ending", "r1"]]
+  }
+}
